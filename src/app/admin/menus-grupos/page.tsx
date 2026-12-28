@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/utils";
 import { requireAdminPage } from "@/lib/admin-auth";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -94,7 +95,7 @@ export default async function AdminMenusGruposPage() {
             <p className="text-xs text-muted-foreground">{menu.structuredEntries ? "Usa la lista de preparaciones. La descripción anterior se conserva abajo." : "Usa la descripción anterior. Puedes preparar una lista de platos sin publicarla todavía."}</p>
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               <span className="font-semibold text-primary">
-                {menu.price.toFixed(2)} €
+                {formatPrice(menu.price)}
               </span>
               <Badge variant="outline" className="gap-1">
                 <Users className="size-3" />

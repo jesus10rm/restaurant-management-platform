@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/utils";
 import { getCoverManagerUrl } from "@/lib/covermanager";
 import { requireAdminPage } from "@/lib/admin-auth";
 import type { Metadata } from "next";
@@ -64,7 +65,7 @@ export default async function AdminDashboardPage() {
           <CardContent>
             <p className="text-sm text-muted-foreground">
               {todayMenu
-                ? `${todayMenu.price.toFixed(2)} €${todayMenu.published ? " · Visible en la web" : " · Aún no visible"}`
+                ? `${formatPrice(todayMenu.price)}${todayMenu.published ? " · Visible en la web" : " · Aún no visible"}`
                 : "No hay un menú asignado a la fecha de hoy."}
             </p>
             <Button className="mt-4 min-h-11" size="sm" nativeButton={false} render={<Link href={todayMenuHref} />}>

@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/utils";
 import { requireAdminPage } from "@/lib/admin-auth";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,7 +51,7 @@ export default async function MenuEspecialBuilderPage({
               {menu.nombre}
             </h1>
             <p className="mt-1 text-muted-foreground">
-              {menu.precio.toFixed(2)} € · Gestiona sus secciones y platos.
+              {formatPrice(menu.precio)} · Gestiona sus secciones y platos.
             </p>
           </div>
           <SeccionDialog

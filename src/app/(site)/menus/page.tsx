@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Users, Soup, UtensilsCrossed, Wheat } from "lucide-react";
@@ -61,10 +62,10 @@ export default async function MenusPage() {
             <p className="mt-2 text-sm text-muted-foreground"><time dateTime={serviceDate}>{new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${serviceDate}T12:00:00Z`))}</time></p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <Badge className="px-3 py-1 text-sm">
-                {dailyMenu.price.toFixed(2)} €
+                {formatPrice(dailyMenu.price)}
               </Badge>
               {rices.length > 0 && <Badge variant="outline" className="px-3 py-1 text-sm">
-                Con arroz: {(dailyMenu.price + dailyMenu.riceSupplement).toFixed(2)} €
+                Con arroz: {formatPrice(dailyMenu.price + dailyMenu.riceSupplement)}
               </Badge>}
             </div>
           </div>
@@ -154,7 +155,7 @@ export default async function MenusPage() {
                       )}
                     </div>
                     <span className="whitespace-nowrap font-semibold text-primary">
-                      {menu.precio.toFixed(2)} €
+                      {formatPrice(menu.precio)}
                     </span>
                   </div>
 
@@ -196,7 +197,7 @@ export default async function MenusPage() {
                     {menu.name}
                   </h3>
                   <span className="whitespace-nowrap font-semibold text-primary">
-                    {menu.price.toFixed(2)} €
+                    {formatPrice(menu.price)}
                   </span>
                 </div>
                 <Badge variant="outline" className="mt-2 gap-1">

@@ -5,7 +5,7 @@ import { CalendarCheck, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatMenuPrice } from "@/lib/utils";
+import { formatMenuPrice, formatPrice } from "@/lib/utils";
 import { getReservationLink } from "@/lib/covermanager";
 import { getTodayOpeningHours } from "@/lib/opening-hours";
 import { getServiceDate } from "@/lib/service-date";
@@ -85,7 +85,7 @@ export default async function HomePage() {
             <a href={mapHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Cómo llegar</a>
           </div>}
           {dailyMenu && <Link href="/menus#menu-del-dia" className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/20 bg-background px-4 py-3 font-medium text-primary sm:col-span-2">
-            <span>El menú de hoy está disponible</span><span>Ver menú · {dailyMenu.price.toFixed(2)} € →</span>
+            <span>El menú de hoy está disponible</span><span>Ver menú · {formatPrice(dailyMenu.price)} →</span>
           </Link>}
         </div>
       </section>

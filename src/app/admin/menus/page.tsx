@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/utils";
 import { requireAdminPage } from "@/lib/admin-auth";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -66,7 +67,7 @@ export default async function AdminMenusPage() {
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
                   <span className="font-semibold text-primary">
-                    {menu.precio.toFixed(2)} €
+                    {formatPrice(menu.precio)}
                   </span>
                   {menu.tipo && <Badge variant="secondary">{menu.tipo}</Badge>}
                   <span>

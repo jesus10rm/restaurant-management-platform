@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -64,7 +65,7 @@ function EntryForm({ kind, ownerId, sections, dishes, allergens, entry, onSaved 
       <input type="hidden" name="menuItemId" value={selectedDish} />
       <p role="status" className="text-sm">{selected ? `Seleccionado: ${selected.name}` : "Selecciona un plato"} · {options.length} resultados</p>
       <fieldset className="max-h-64 space-y-2 overflow-y-auto rounded-md border border-border p-3"><legend className="sr-only">Platos de carta disponibles</legend>
-        {options.map(dish => <label key={dish.id} className="flex min-h-11 items-start gap-2 py-2 text-sm"><input className="mt-1 shrink-0" type="radio" name="dishChoice" value={dish.id} checked={selectedDish === dish.id} onChange={() => setSelectedDish(dish.id)} /><span><span className="font-medium">{dish.name}</span><span className="block text-muted-foreground">{dish.category.name} · {dish.price.toFixed(2)} €{(!dish.active || !dish.category.active) && " · Oculto en carta"}</span>{dish.description && <span className="block text-muted-foreground">{dish.description}</span>}</span></label>)}
+        {options.map(dish => <label key={dish.id} className="flex min-h-11 items-start gap-2 py-2 text-sm"><input className="mt-1 shrink-0" type="radio" name="dishChoice" value={dish.id} checked={selectedDish === dish.id} onChange={() => setSelectedDish(dish.id)} /><span><span className="font-medium">{dish.name}</span><span className="block text-muted-foreground">{dish.category.name} · {formatPrice(dish.price)}{(!dish.active || !dish.category.active) && " · Oculto en carta"}</span>{dish.description && <span className="block text-muted-foreground">{dish.description}</span>}</span></label>)}
         {!options.length && <p className="text-sm">No hay platos para esta búsqueda.</p>}
       </fieldset>
     </div> : <div className="space-y-4">

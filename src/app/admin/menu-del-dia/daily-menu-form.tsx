@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/utils";
 import { FormFeedback } from "@/components/admin/form-feedback";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 
@@ -161,9 +162,9 @@ export function DailyMenuForm({
               Menú del Día
             </h2>
             <div className="mt-3 flex justify-center gap-3 text-sm font-semibold text-primary">
-              <span>{(Number(preview.price) || 0).toFixed(2)} €</span>
+              <span>{formatPrice(Number(preview.price) || 0)}</span>
               {(dailyMenu?.structuredEntries ? dailyMenu.entries.some(entry => entry.section === "rices") : preview.rices.some(item => item.trim())) && <span>
-                Con arroz: {((Number(preview.price) || 0) + (Number(preview.riceSupplement) || 0)).toFixed(2)} €
+                Con arroz: {formatPrice((Number(preview.price) || 0) + (Number(preview.riceSupplement) || 0))}
               </span>}
             </div>
             <div className="mt-6 grid gap-5 xl:grid-cols-3">

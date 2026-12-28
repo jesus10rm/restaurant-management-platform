@@ -1,8 +1,20 @@
 # Restaurant Management Platform
 
+[![CI](https://github.com/jesus10rm/restaurant-management-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jesus10rm/restaurant-management-platform/actions/workflows/ci.yml)
+
 **Bistro Demo** is a fictional restaurant website and administration dashboard built with Next.js, TypeScript and Prisma. It demonstrates how staff can maintain a shared dish catalogue, publish menus and keep food information consistent across the website.
 
 The public-facing interface and dashboard are in Spanish. This repository is an independent portfolio demonstration with synthetic data, no commercial photographs or real booking configuration.
+
+## Screenshots
+
+| Home | Catalogue |
+| --- | --- |
+| ![Restaurant home page](docs/screenshots/home.jpg) | ![Dish catalogue with filters](docs/screenshots/catalogue.jpg) |
+| **Daily menu** | **Admin overview** |
+| ![Published daily menu](docs/screenshots/menus.jpg) | ![Administration overview](docs/screenshots/admin.jpg) |
+| **Dish management** | **Daily menu editor** |
+| ![Dish list in the admin panel](docs/screenshots/admin-dishes.jpg) | ![Daily menu editor](docs/screenshots/admin-daily.jpg) |
 
 ## What you can do
 

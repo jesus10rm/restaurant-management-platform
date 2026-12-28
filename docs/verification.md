@@ -21,4 +21,4 @@ Started the compiled application on a local loopback address before and after th
 
 The initial production-dependency audit reported 28 advisories (10 moderate, 15 high and 3 critical). Updated Next.js to 16.5.3, Prisma/client/adapter to 7.10.1, Vercel Blob to 3.0.1 and Zod to 4.6.7. Patched affected transitive dependencies, including Effect 3.22.6 and mysql2 3.27.0, using targeted overrides.
 
-Final npm audits on the updated lockfile (both production-only and all dependencies) reported **zero vulnerabilities** on 28 December 2026. Registry advisory coverage is not a guarantee of application security. The demo remains private and has not been deployed publicly. No real Blob store or booking service was connected.
+Final npm audits on the updated lockfile (both production-only and all dependencies) reported **zero vulnerabilities** on 28 December 2026. Registry advisory coverage is not a guarantee of application security. The demo has not been deployed publicly. No real Blob store or booking service was connected.
