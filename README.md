@@ -115,3 +115,13 @@ This is a local demonstration. Real customer records, business photos, operation
 SQLite needs persistent storage in a deployment. Login throttling is process-local; a public deployment would additionally need shared rate limits, HTTPS, appropriate storage controls, backups, dependency monitoring and deployment-specific review. Native booking, point of sale, and inventory are outside the demonstrated scope.
 
 **Author:** Jesús David Rivera Mazuera · [GitHub](https://github.com/jesus10rm)
+
+## Photo credits
+
+The demo dish photos are loaded from Wikimedia Commons:
+
+- [Pumpkin soup](https://commons.wikimedia.org/wiki/File:DSC_7126_Creamy_pumpkin_soup_garnished_with_a_swirl_of_cream_and_chopped_herbs_served_in_a_white_soup_cup.jpg) by PattayaPatrol, CC BY-SA 4.0
+- [Salad](https://commons.wikimedia.org/wiki/File:Strawberry_%26_Apple_Salad.jpg) by Saaleha Bamjee, CC BY-SA 2.0
+- [Mushroom risotto](https://commons.wikimedia.org/wiki/File:Mushroom_and_Leek_Risotto_%2849535206656%29.jpg) by spurekar, CC BY 2.0
+- [Roast chicken](https://commons.wikimedia.org/wiki/File:Red_Lion_and_Sun%2C_Highgate%2C_London_%285560981816%29.jpg) by Ewan Munro, CC BY-SA 2.0
+- [Pear](https://commons.wikimedia.org/wiki/File:Pinot_Poached_Pear_%2813590162055%29.jpg) by Ralph Daily, CC BY 2.0

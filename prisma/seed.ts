@@ -12,6 +12,9 @@ if (process.env.NODE_ENV === "production" || process.env.ALLOW_DEMO_SEED !== "tr
 const url = resolveDatabaseUrl();
 const prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url }) });
 
+const photo = (file: string) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=960`;
+
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() || "admin@example.test";
   const password = process.env.ADMIN_PASSWORD || randomBytes(24).toString("base64url");
@@ -43,13 +46,13 @@ async function main() {
     const mains = await tx.menuCategory.create({ data: { name: "Principales", slug: "mains", order: 1 } });
     const desserts = await tx.menuCategory.create({ data: { name: "Postres", slug: "desserts", order: 2 } });
     const soup = await tx.menuItem.create({ data: {
-      categoryId: starters.id, name: "Crema de calabaza", description: "Calabaza asada, semillas y aceite de hierbas.",
+      categoryId: starters.id, name: "Crema de calabaza", imageUrl: photo("DSC_7126_Creamy_pumpkin_soup_garnished_with_a_swirl_of_cream_and_chopped_herbs_served_in_a_white_soup_cup.jpg"), description: "Calabaza asada, semillas y aceite de hierbas.",
       price: 7.5, isFeatured: true,
     } });
-    await tx.menuItem.create({ data: { categoryId: starters.id, name: "Ensalada de temporada", description: "Hojas verdes, manzana y vinagreta.", price: 9, order: 1 } });
-    const risotto = await tx.menuItem.create({ data: { categoryId: mains.id, name: "Risotto de setas", description: "Arroz cremoso con setas de temporada.", price: 16.5, isFeatured: true } });
-    await tx.menuItem.create({ data: { categoryId: mains.id, name: "Pollo al limón", description: "Pollo asado con patatas y hierbas.", price: 18, order: 1 } });
-    const pear = await tx.menuItem.create({ data: { categoryId: desserts.id, name: "Pera asada", description: "Pera con canela y crema.", price: 6, isFeatured: true } });
+    await tx.menuItem.create({ data: { categoryId: starters.id, name: "Ensalada de temporada", imageUrl: photo("Strawberry_&_Apple_Salad.jpg"), description: "Hojas verdes, manzana y vinagreta.", price: 9, order: 1 } });
+    const risotto = await tx.menuItem.create({ data: { categoryId: mains.id, name: "Risotto de setas", imageUrl: photo("Mushroom_and_Leek_Risotto_(49535206656).jpg"), description: "Arroz cremoso con setas de temporada.", price: 16.5, isFeatured: true } });
+    await tx.menuItem.create({ data: { categoryId: mains.id, name: "Pollo al limón", imageUrl: photo("Red_Lion_and_Sun,_Highgate,_London_(5560981816).jpg"), description: "Pollo asado con patatas y hierbas.", price: 18, order: 1 } });
+    const pear = await tx.menuItem.create({ data: { categoryId: desserts.id, name: "Pera asada", imageUrl: photo("Pinot_Poached_Pear_(13590162055).jpg"), description: "Pera con canela y crema.", price: 6, isFeatured: true } });
     const group = await tx.fixedMenu.create({ data: { name: "Menú de temporada", slug: "seasonal-menu", price: 26, minDiners: 2, description: "Una selección de tres platos.", structuredEntries: true } });
     const tasting = await tx.fixedMenu.create({ data: { name: "Menú degustación", slug: "tasting-menu", price: 32, minDiners: 2, description: "Platos de la carta en formato degustación.", structuredEntries: true } });
     for (const owner of [group, tasting]) {

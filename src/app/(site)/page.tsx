@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isDemoPhoto } from "@/lib/demo-photos";
 import entrance from "./home-entrance.module.css";
 import Link from "next/link";
 import { CalendarCheck, Phone } from "lucide-react";
@@ -106,7 +107,7 @@ export default async function HomePage() {
                 <Card key={item.id} className="overflow-hidden">
                   {item.imageUrl && (
                     <Image
-                      src={item.imageUrl}
+                      src={item.imageUrl} unoptimized={isDemoPhoto(item.imageUrl)}
                       alt={item.name}
                       width={640}
                       height={480}

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { isDemoPhoto } from "@/lib/demo-photos";
 import { Leaf, Sprout, WheatOff, Star, Search, X } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
@@ -154,7 +155,7 @@ export function MenuExplorer({
           >
             <CardContent>
               <div className="flex items-start gap-3">
-              {item.imageUrl && <Image src={item.imageUrl} alt="" width={96} height={96} sizes="80px" className="size-20 shrink-0 rounded-md object-cover" />}
+              {item.imageUrl && <Image src={item.imageUrl} unoptimized={isDemoPhoto(item.imageUrl)} alt="" width={96} height={96} sizes="80px" className="size-20 shrink-0 rounded-md object-cover" />}
               <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h3 className="flex min-w-0 items-center gap-2 break-words font-heading text-lg text-foreground">

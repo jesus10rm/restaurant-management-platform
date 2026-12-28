@@ -6,6 +6,7 @@ import { ReviewControls } from "@/components/admin/food-review-controls";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 
 import Image from "next/image";
+import { isDemoPhoto } from "@/lib/demo-photos";
 import {
   useEffect,
   useRef,
@@ -163,7 +164,7 @@ export function ItemDialog({
                 width={640}
                 height={256}
                 className="h-32 w-full rounded-md border border-border object-cover"
-                unoptimized={previewUrl.startsWith("blob:")}
+                unoptimized={previewUrl.startsWith("blob:") || isDemoPhoto(previewUrl)}
               />
             )}
             <Input
