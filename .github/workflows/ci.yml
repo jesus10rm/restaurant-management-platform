@@ -9,7 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: file:./ci.db
-      AUTH_URL: http://localhost:3000
+      AUTH_URL: http://127.0.0.1:3000
+      ADMIN_EMAIL: admin@example.test
+      SMOKE_ORIGIN: http://127.0.0.1:3000
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -18,10 +20,28 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm install --global npm@11.19.0
-      - run: echo "AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - name: Generate transient credentials
+        run: |
+          secret="$(openssl rand -base64 32)"
+          password="$(openssl rand -base64 24)"
+          echo "::add-mask::$secret"
+          echo "::add-mask::$password"
+          echo "AUTH_SECRET=$secret" >> "$GITHUB_ENV"
+          echo "ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npx prisma migrate deploy
-      - run: ALLOW_DEMO_SEED=true ADMIN_PASSWORD="$(openssl rand -base64 24)" npm run db:seed
+      - run: ALLOW_DEMO_SEED=true npm run db:seed
       - run: npm run lint
       - run: npm test
       - run: npm run build -- --webpack
+      - name: Runtime smoke test
+        run: |
+          npm run start -- -H 127.0.0.1 > /tmp/restaurant-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            curl -fsS "$SMOKE_ORIGIN/" > /dev/null && break
+            sleep 1
+          done
+          node scripts/smoke.mjs

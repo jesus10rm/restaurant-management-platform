@@ -82,7 +82,7 @@ npm run build -- --webpack
 npm run start
 ```
 
-The automated tests exercise real server-action logic and database constraints with isolated fixture databases. Browser scripts under `scripts/` are additional local checks and require a Playwright browser installation. See [verification notes](docs/verification.md) for the latest observed results.
+The automated tests exercise real server-action logic and database constraints with isolated fixture databases. With the seeded application running, `node scripts/smoke.mjs` checks the public routes and denied admin access. Provide the local demo credentials as `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your terminal environment to check login as well. Browser scripts under `scripts/` are additional local checks and require a Playwright browser installation. See [verification notes](docs/verification.md) for the latest observed results.
 
 ## Security and scope
 
