@@ -22,6 +22,18 @@ The public-facing interface and dashboard are in Spanish. This repository is an 
 
 See [the engineering case study](PORTFOLIO.md) for a walkthrough.
 
+## Run with Docker
+
+The quickest way to try the app. It only needs Docker.
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000. On the first start the database is created with the demo data, and the logs print the administrator email (`admin@example.test`) and a random password **once**. Save it, or read it again with `docker compose logs app`.
+
+Data is kept in a Docker volume. `docker compose down` stops the app; `docker compose down -v` also deletes the data, so the next start creates a new password.
+
 ## Run locally
 
 Reference environment: Node.js 24.21+ (24.x), npm 11.19+ (11.x). Commands below assume a Bash-compatible shell and a fresh clone.

@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      AUTH_URL: http://localhost:3000
+    volumes:
+      - data:/app/data
+
+volumes:
+  data:

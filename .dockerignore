@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+.next
+src/generated
+data
+.env*
+*.db
+*.db-*
+*.log
