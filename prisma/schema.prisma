@@ -1,0 +1,363 @@
+// Prisma schema — Bistro Demo
+// Dev: SQLite (zero-config). Prod: swap provider to "postgresql" and set DATABASE_URL.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model RestaurantInfo {
+  id          String   @id @default(cuid())
+  name        String
+  tagline     String?
+  description String?
+  address     String
+  phone       String
+  email       String
+  latitude    Float?
+  longitude   Float?
+  timeZone    String   @default("Europe/Madrid")
+  instagram   String?
+  facebook    String?
+  allergenNotice String?
+  updatedAt   DateTime @updatedAt
+}
+
+// 0 = Sunday ... 6 = Saturday. A day with no rows is closed all day.
+model OpeningHour {
+  id        String  @id @default(cuid())
+  dayOfWeek Int
+  opens     String // "13:00"
+  closes    String // "16:00"
+  label     String? // e.g. "Almuerzo" / "Cena" for a second shift
+
+  @@index([dayOfWeek])
+}
+
+model MenuCategory {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  order     Int        @default(0)
+  active    Boolean    @default(true)
+  items     MenuItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// Menús cerrados de grupo (menús de grupo de ejemplo).
+model FixedMenu {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  price       Float
+  minDiners   Int      @default(2)
+  description String // qué incluye el menú, en texto libre
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  structuredEntries Boolean @default(false)
+  entries     MenuEntry[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Menús especiales de temporada/evento (San Valentín, Navidad, Tapeo...), con
+// secciones y platos propios. Distinto de FixedMenu: aquellos son fórmulas
+// permanentes descritas en texto libre ("elige X de la carta..."); estos
+// tienen su propia lista cerrada de platos, capturada como filas reales.
+model MenuEspecial {
+  id        String                @id @default(cuid())
+  nombre    String
+  slug      String                @unique
+  precio    Float
+  tipo      String? // etiqueta libre (p.ej. "San Valentín"), sin lógica de renderizado propia
+  activo    Boolean               @default(true)
+  startsOn  String?
+  endsOn    String?
+  structuredEntries Boolean @default(false)
+  orden     Int                   @default(0)
+  secciones MenuEspecialSeccion[]
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+}
+
+model MenuEspecialSeccion {
+  id             String           @id @default(cuid())
+  nombre         String // p.ej. "Entradas de menús / Al centro", "Principales a elegir"
+  orden          Int              @default(0)
+  menuEspecial   MenuEspecial     @relation(fields: [menuEspecialId], references: [id], onDelete: Cascade)
+  menuEspecialId String
+  items          MenuEspecialItem[]
+  entries        MenuEntry[]
+
+  @@index([menuEspecialId])
+}
+
+model MenuEspecialItem {
+  id        String              @id @default(cuid())
+  nombre    String
+  orden     Int                 @default(0)
+  seccion   MenuEspecialSeccion @relation(fields: [seccionId], references: [id], onDelete: Cascade)
+  seccionId String
+
+  @@index([seccionId])
+}
+
+// Entradas de menú: lista de referencia (para compartir "al centro") que los
+// clientes consultan al elegir entre los FixedMenu. Lista plana global, no
+// atada a un menú concreto — el mismo papel que se ve impreso junto a la carta.
+model EntradaMenu {
+  id     String @id @default(cuid())
+  nombre String
+  orden  Int    @default(0)
+}
+
+// Menú del día: fila única, editable a diario desde el panel de administración.
+model DailyMenu {
+  id             String   @id @default(cuid())
+  serviceDate    String?  @unique // Fecha local del restaurante en formato YYYY-MM-DD.
+  published      Boolean  @default(false)
+  conditionsText String?
+  structuredEntries Boolean @default(false)
+  entries        MenuEntry[]
+  price          Float    @default(12.95)
+  riceSupplement Float    @default(3)
+  startersText   String   @default("") // un plato por línea
+  mainsText      String   @default("") // un plato por línea
+  ricesText      String   @default("") // un arroz por línea
+  updatedAt      DateTime @updatedAt
+}
+
+model MenuItem {
+  id            String       @id @default(cuid())
+  name          String
+  description   String?
+  price         Float
+  halfPrice     Float? // media ración, cuando el plato también se sirve en ese formato
+  priceUnit     String? // p.ej. "ud." cuando el precio es por unidad (croquetas)
+  imageUrl      String?
+  isVegetarian  Boolean      @default(false)
+  isVegan       Boolean      @default(false)
+  isGlutenFree  Boolean      @default(false)
+  dietaryInfoReviewedAt DateTime?
+  allergensReviewedAt DateTime?
+  isFeatured    Boolean      @default(false)
+  active        Boolean      @default(true)
+  order         Int          @default(0)
+  category      MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId    String
+  allergens     MenuItemAllergen[]
+  menuEntries   MenuEntry[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([categoryId])
+}
+
+model Allergen {
+  id        String             @id @default(cuid())
+  name      String             @unique
+  slug      String             @unique
+  order     Int                @default(0)
+  active    Boolean            @default(true)
+  items     MenuItemAllergen[]
+  entries   MenuEntryAllergen[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model MenuItemAllergen {
+  menuItemId String
+  allergenId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  allergen   Allergen @relation(fields: [allergenId], references: [id], onDelete: Restrict)
+
+  @@id([menuItemId, allergenId])
+  @@index([allergenId])
+}
+
+// Exactly one owner: enforced by MenuEntry_exactly_one_owner in migration SQL.
+// References use current MenuItem information; local review fields stay null.
+model MenuEntry {
+  id String @id @default(cuid())
+  name String
+  description String?
+  section String @default("")
+  order Int @default(0)
+  dailyMenuId String?
+  dailyMenu DailyMenu? @relation(fields: [dailyMenuId], references: [id], onDelete: Cascade)
+  specialSectionId String?
+  specialSection MenuEspecialSeccion? @relation(fields: [specialSectionId], references: [id], onDelete: Cascade)
+  fixedMenuId String?
+  fixedMenu FixedMenu? @relation(fields: [fixedMenuId], references: [id], onDelete: Cascade)
+  menuItemId String?
+  menuItem MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  isVegetarian Boolean @default(false)
+  isVegan Boolean @default(false)
+  isGlutenFree Boolean @default(false)
+  dietaryInfoReviewedAt DateTime?
+  allergensReviewedAt DateTime?
+  allergens MenuEntryAllergen[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([dailyMenuId, order])
+  @@index([specialSectionId, order])
+  @@index([fixedMenuId, order])
+  @@index([menuItemId])
+}
+
+model MenuEntryAllergen {
+  entryId String
+  allergenId String
+  entry MenuEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  allergen Allergen @relation(fields: [allergenId], references: [id], onDelete: Restrict)
+
+  @@id([entryId, allergenId])
+  @@index([allergenId])
+}
+
+// ---------------------------------------------------------------------------
+// Módulo de reservas — sistema omnicanal (web, Google, bot telefónico,
+// WhatsApp, presencial y gestión manual del propio restaurante).
+// ---------------------------------------------------------------------------
+
+// Zona del local (p.ej. "Salón principal", "Terraza", "Barra"). Sustituye al
+// antiguo campo Mesa.zone de texto libre para poder gestionarlas como
+// entidades propias (crear, reordenar, desactivar) desde el panel.
+model Zona {
+  id        String   @id @default(cuid())
+  nombre    String
+  activa    Boolean  @default(true)
+  orden     Int      @default(0)
+  mesas     Mesa[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([activa])
+}
+
+model Mesa {
+  id          String    @id @default(cuid())
+  label       String // p.ej. "Mesa 5", "Barra 2"
+  zonaId      String
+  zona        Zona      @relation(fields: [zonaId], references: [id])
+  capacityMin Int       @default(1)
+  capacityMax Int
+  active      Boolean   @default(true)
+  order       Int       @default(0)
+  // Posición en el plano visual del editor de distribución (columna/fila de
+  // una rejilla fija — ver floor-plan-grid.ts). Sustituye al reflow
+  // automático: cada mesa se pinta exactamente donde el admin la colocó.
+  gridX       Int       @default(0)
+  gridY       Int       @default(0)
+  reservas    Reserva[]
+  uniones     MesaUnion[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([active])
+  @@index([zonaId])
+}
+
+enum ReservationStatus {
+  PENDING // creada, a la espera de confirmación (p.ej. bots/canales externos)
+  CONFIRMED // confirmada para una fecha futura (WEB, ADMIN_MANUAL...)
+  SEATED // cliente ya sentado en la mesa (típico de WALK_IN al instante)
+  COMPLETED // servicio terminado con normalidad
+  CANCELLED // liberada antes de tiempo
+  NO_SHOW // no se presentó; alimenta clientScore
+  WAITING // en lista de espera del cockpit, sin mesa asignada todavía
+}
+
+// Canales de entrada. WEB/GOOGLE/PHONE_BOT/WHATSAPP consumirán las mismas
+// Server Actions que el propio panel (src/lib/reservas/acciones.ts).
+//
+// WALK_IN vs ADMIN_MANUAL — ambos son presenciales/telefónicos gestionados
+// por el restaurante, pero con flujos distintos:
+//   - WALK_IN: el cliente llega ahora mismo. Se asigna mesa libre al
+//     instante y la reserva nace directamente en estado SEATED (sin pasar
+//     por disponibilidad de fecha futura, porque "ahora" ya lo es).
+//   - ADMIN_MANUAL: reserva anticipada tomada en persona o por teléfono
+//     para una fecha futura. Pasa por checkAvailability() igual que una
+//     reserva WEB y se guarda como CONFIRMED.
+enum ReservationSource {
+  WEB
+  GOOGLE
+  PHONE_BOT
+  WHATSAPP
+  WALK_IN
+  ADMIN_MANUAL
+}
+
+model Reserva {
+  id              String            @id @default(cuid())
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  partySize       Int
+  date            DateTime // inicio de la reserva
+  durationMinutes Int               @default(120)
+  endsAt          DateTime // = date + durationMinutes, mantenido por la capa de servicio (ver disponibilidad.ts) para poder filtrar solapes sin SQL a medida
+  status          ReservationStatus @default(PENDING)
+  source          ReservationSource @default(WEB)
+  notes           String?
+  // Snapshot de fiabilidad del cliente en el momento de esta reserva (p.ej.
+  // penalización por NO_SHOW previos). Vive en Reserva, no en un modelo de
+  // cliente aparte, porque hoy no identificamos clientes recurrentes más
+  // allá de nombre/teléfono/email sueltos en cada reserva; si en el futuro
+  // añadimos un modelo Cliente para acumular historial entre visitas, este
+  // campo pasaría a ser el valor calculado en el momento, no la fuente de
+  // verdad.
+  clientScore     Int?
+  mesa            Mesa?             @relation(fields: [mesaId], references: [id], onDelete: SetNull)
+  mesaId          String?
+  etiquetas       Etiqueta[] // etiquetas rápidas (VIP, Cumpleaños...), independientes del estado
+  uniones         MesaUnion[] // mesas adicionales unidas a esta reserva (mesaId sigue siendo la mesa "ancla")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([date])
+  @@index([mesaId, date, endsAt])
+}
+
+// Etiqueta rápida de servicio (p.ej. "Mesa VIP", "Cumpleaños", "Poca
+// prisa"), independiente del estado del flujo — el estado sigue siendo
+// PENDING/CONFIRMED/SEATED/... y no se toca; esto es solo un aviso extra
+// para el personal, con su propio color de una paleta fija (ver tag-colors.ts).
+model Etiqueta {
+  id        String    @id @default(cuid())
+  nombre    String
+  color     String
+  orden     Int       @default(0)
+  reservas  Reserva[]
+  createdAt DateTime  @default(now())
+}
+
+// Mesa adicional unida a la reserva de otra para servicio en vivo (grupo
+// grande sentado en dos mesas juntas). La mesa "ancla" sigue siendo
+// Reserva.mesaId sin cambios; esta tabla solo añade las mesas de refuerzo.
+model MesaUnion {
+  id        String   @id @default(cuid())
+  reserva   Reserva  @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  reservaId String
+  mesa      Mesa     @relation(fields: [mesaId], references: [id], onDelete: Cascade)
+  mesaId    String
+  createdAt DateTime @default(now())
+
+  @@unique([reservaId, mesaId])
+  @@index([mesaId])
+}

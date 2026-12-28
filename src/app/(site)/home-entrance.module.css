@@ -1,0 +1,21 @@
+/* Only the existing Hero animates; normal styles remain the resting state. */
+@media (prefers-reduced-motion: no-preference) {
+  .tagline, .title, .description, .actions {
+    animation: arrive 450ms cubic-bezier(.22,.61,.36,1) backwards;
+  }
+
+  .tagline { --rise: 5px; }
+  .title { --rise: 8px; animation-delay: 80ms; animation-duration: 500ms; }
+  .description { --rise: 5px; animation-delay: 160ms; }
+  .actions { --rise: 5px; animation-delay: 240ms; animation-duration: 500ms; }
+
+  /* A keyboard user never has to wait for the focused link to become clear. */
+  .actions:focus-within { animation: none; }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(var(--rise)); }
+  /* Keep the fade alongside the movement, leaving a short settling interval. */
+  70% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0); }
+}
