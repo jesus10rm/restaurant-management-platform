@@ -10,7 +10,7 @@ import {
   getDailyMenuSchedule,
   linesFromText,
 } from "@/lib/menus";
-import { getServiceDate, isValidServiceDate } from "@/lib/service-date";
+import { formatServiceDate, getServiceDate, isValidServiceDate } from "@/lib/service-date";
 import { DailyMenuForm } from "./daily-menu-form";
 import { DuplicateMenuForm } from "./duplicate-menu-form";
 
@@ -102,7 +102,7 @@ export default async function AdminMenuDelDiaPage({
                 className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-secondary/40 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span className="font-medium text-foreground">
-                  {menu.serviceDate ?? "Fecha pendiente"}
+                  {menu.serviceDate ? formatServiceDate(menu.serviceDate) : "Fecha pendiente"}
                   {isToday && " · Hoy"}
                 </span>
                 <Badge variant={menu.published ? "default" : "outline"}>
@@ -121,7 +121,7 @@ export default async function AdminMenuDelDiaPage({
       </section>
 
       <section id="editar-menu" aria-labelledby="edit-menu-title" className="scroll-mt-6 space-y-4">
-      <h2 id="edit-menu-title" className="font-heading text-xl">{dailyMenu ? "Editar menú" : "Preparar menú"} · {dailyMenu?.serviceDate ?? selectedDate}</h2>
+      <h2 id="edit-menu-title" className="font-heading text-xl">{dailyMenu ? "Editar menú" : "Preparar menú"} · {formatServiceDate(dailyMenu?.serviceDate ?? selectedDate)}</h2>
       <p className="text-sm text-muted-foreground">Borrador: no se muestra en la web. Publicado: se muestra únicamente en su fecha de servicio. Los cambios se aplican al guardar.</p>
       <DailyMenuForm
         key={`${params.menuId ?? "date"}-${selectedDate}`}

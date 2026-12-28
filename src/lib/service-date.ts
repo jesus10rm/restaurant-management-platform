@@ -30,3 +30,8 @@ export function isValidServiceDate(value: string) {
     date.getUTCDate() === day
   );
 }
+
+/** "2026-12-28" -> "28/12/2026", for display only. Inputs and URLs keep the ISO value. */
+export function formatServiceDate(value: string) {
+  return value.split("-").reverse().join("/");
+}

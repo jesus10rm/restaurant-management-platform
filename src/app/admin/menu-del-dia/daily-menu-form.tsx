@@ -1,5 +1,6 @@
 "use client";
 
+import { formatServiceDate } from "@/lib/service-date";
 import { formatPrice } from "@/lib/utils";
 import { FormFeedback } from "@/components/admin/form-feedback";
 import { useAdminAction } from "@/components/admin/use-admin-action";
@@ -156,7 +157,7 @@ export function DailyMenuForm({
           <CardContent>
             <p className="mb-4 text-sm text-muted-foreground">Vista previa de lo que estás editando. Abrirla no guarda ni publica los cambios.</p>
             <p className="text-center text-xs font-medium uppercase text-muted-foreground">
-              {preview.published ? "Se publicará al guardar" : "Borrador"} · {preview.serviceDate || "Sin fecha"}
+              {preview.published ? "Se publicará al guardar" : "Borrador"} · {preview.serviceDate ? formatServiceDate(preview.serviceDate) : "Sin fecha"}
             </p>
             <h2 className="mt-2 text-center font-heading text-2xl italic text-foreground">
               Menú del Día
